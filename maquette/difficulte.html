@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deglou IA – Difficulté et relais</title>
+  <meta name="description" content="Situations 3 et 4 : la personne exprime une difficulté, l'assistant répond avec empathie et propose un relais humain.">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div data-entete></div>
+
+  <main class="conteneur demo-scene" id="relais">
+    <div class="telephone">
+      <div class="ecran">
+        <div class="ecran-barre"><span>18:20</span><span>Deglou</span></div>
+        <div class="ecran-entete">
+          <div class="bonjour">Pa Modou<small data-fr="Je vous écoute" data-wo="Maangi lay déglu">Maangi lay déglu</small></div>
+          <div class="langue" role="group" aria-label="Langue">
+            <button type="button" data-langue="wo" aria-pressed="true">Wolof</button>
+            <button type="button" data-langue="fr" aria-pressed="false">Français</button>
+          </div>
+        </div>
+
+        <div class="ecran-corps" id="fil" aria-live="polite"></div>
+
+        <div class="ecran-pied" id="pied-micro">
+          <button class="micro" id="micro" type="button" aria-label="Parler à l'assistant"><span data-i="micro"></span></button>
+          <div class="micro-label" id="micro-label" data-fr="Appuyez pour parler" data-wo="Bësal ngir wax">Bësal ngir wax</div>
+        </div>
+
+        <div class="ecran-pied compact" id="pied-relais" hidden>
+          <button class="btn-patient appel" type="button" data-appel="infirmiere"><span data-i="tel"></span><span data-fr="Appeler l'infirmière" data-wo="Woo infirmière bi">Woo infirmière bi</span></button>
+          <button class="btn-patient appel" type="button" data-appel="awa" style="background:var(--vert)"><span data-i="famille"></span><span data-fr="Appeler ma fille Awa" data-wo="Woo sama doom Awa">Woo sama doom Awa</span></button>
+          <button class="btn-patient plus-tard" type="button" id="pas-maintenant"><span data-fr="Pas maintenant" data-wo="Du léegi">Du léegi</span></button>
+        </div>
+
+        <div class="ecran-pied" id="pied-fin" hidden>
+          <button class="btn-patient secondaire" type="button" id="recommencer"><span data-i="rejouer"></span><span data-fr="Revoir la scène" data-wo="Gis waat">Gis waat</span></button>
+        </div>
+
+        <!-- Écran d'appel du relais humain -->
+        <div class="appel-ecran motif" id="appel" hidden role="dialog" aria-modal="true" aria-labelledby="appel-nom">
+          <div class="appel-avatar" id="appel-initiales">AW</div>
+          <div class="appel-nom" id="appel-nom">Awa</div>
+          <div class="appel-statut" id="appel-statut">Appel en cours…</div>
+          <button class="raccrocher" type="button" id="raccrocher" aria-label="Terminer l'appel"><span data-i="raccrocher"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="explications">
+      <span class="surtitre">Situations 3 et 4 · Difficulté et relais humain</span>
+      <h1>Écouter, puis passer le relais à un humain</h1>
+      <p class="chapo">Pa Modou dit qu'il ne va pas bien. L'assistant <strong>ne pose pas de diagnostic</strong> : il remercie, reconnaît ce que la personne ressent et propose tout de suite un contact humain.</p>
+
+      <ol class="etapes-demo">
+        <li><span class="pastille">3</span><span><strong>Expression d'une difficulté</strong> : « Je me sens fatigué, je ne dors plus, je suis seul. »</span></li>
+        <li><span class="pastille">♥</span><span><strong>Réponse empathique</strong> : « Merci de me l'avoir dit. Ce que vous ressentez est important. »</span></li>
+        <li><span class="pastille">4</span><span><strong>Relais humain</strong> : un gros bouton pour appeler l'infirmière ou sa fille Awa. Pa Modou choisit.</span></li>
+      </ol>
+
+      <div class="carte" style="border-left:6px solid var(--alerte-moy)">
+        <h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Côté soignant <span class="prio prio-moyenne">Priorité moyenne</span></h3>
+        <p style="font-size:.92rem">Une transmission est créée automatiquement : <em>« Pa Modou exprime fatigue, troubles du sommeil et sentiment de solitude. Relais proposé. »</em> Elle apparaît dans le tableau de bord du service.</p>
+        <a class="btn btn-clair" href="soignant.html" style="min-height:48px">Voir le tableau de bord <span data-i="fleche"></span></a>
+      </div>
+
+      <p class="note-wolof" style="margin-top:20px"><strong>Circuit d'alerte à définir :</strong> les seuils, les personnes prévenues et la conduite à tenir en cas d'urgence seront fixés avec les équipes de gériatrie et de psychiatrie avant tout pilote. Phrases wolof à faire valider par un locuteur natif.</p>
+    </div>
+  </main>
+
+  <div data-pied></div>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener("deglou:pret", function () {
+      var fil = document.getElementById("fil");
+      var piedMicro = document.getElementById("pied-micro");
+      var piedRelais = document.getElementById("pied-relais");
+      var piedFin = document.getElementById("pied-fin");
+      var appel = document.getElementById("appel");
+      var statut = document.getElementById("appel-statut");
+      var minuteurs = [];
+
+      function L(fr, wo) { return deglouLangue.get() === "wo" ? wo : fr; }
+
+      function bulleIa(fr, wo) {
+        var b = document.createElement("div");
+        b.className = "bulle bulle-ia";
+        b.innerHTML = '<span class="auteur">Deglou</span>';
+        b.appendChild(document.createTextNode(L(fr, wo)));
+        fil.appendChild(b);
+        fil.scrollTop = fil.scrollHeight;
+      }
+
+      function nettoyer() {
+        minuteurs.forEach(clearTimeout);
+        minuteurs = [];
+      }
+
+      var script = [
+        { qui: "ia", wo: "Pa Modou, na nga def tey ?", fr: "Pa Modou, comment allez-vous aujourd'hui ?" },
+        { qui: "patient", wo: "Dama sonn, duma nelaw, dama wéet.", fr: "Je me sens fatigué, je ne dors plus, je suis seul." },
+        { qui: "ia", wo: "Jërëjëf ci li nga ma wax, Pa Modou. Li ngay yëg am na solo.", fr: "Merci de me l'avoir dit, Pa Modou. Ce que vous ressentez est important." },
+        { qui: "ia", wo: "Ndax bëgg nga ma woo infirmière bi walla sa doom Awa, mu woo la ?", fr: "Voulez-vous que je prévienne l'infirmière ou votre fille Awa pour qu'elle vous appelle ?" }
+      ];
+
+      var conv = new DeglouConversation(script, {
+        conteneur: fil,
+        micro: document.getElementById("micro"),
+        microLabel: document.getElementById("micro-label"),
+        auteurIa: "Deglou",
+        auteurPatient: "Pa Modou",
+        avant: function () {
+          nettoyer();
+          appel.hidden = true;
+          piedMicro.hidden = false;
+          piedRelais.hidden = true;
+          piedFin.hidden = true;
+        },
+        fin: function () {
+          piedMicro.hidden = true;
+          piedRelais.hidden = false;
+        }
+      });
+
+      var contacts = {
+        infirmiere: { nom: "Infirmière du service", initiales: "IN", frRecu: "L'infirmière est prévenue. Elle vous rappelle très vite.", woRecu: "Infirmière bi yégg na ko. Dina la woo léegi." },
+        awa: { nom: "Awa (ma fille)", initiales: "AW", frRecu: "Awa est prévenue. Elle vous rappelle très vite.", woRecu: "Awa yégg na ko. Dina la woo léegi." }
+      };
+      var contactActuel = null;
+
+      piedRelais.querySelectorAll("[data-appel]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          contactActuel = contacts[b.getAttribute("data-appel")];
+          document.getElementById("appel-nom").textContent = contactActuel.nom;
+          document.getElementById("appel-initiales").textContent = contactActuel.initiales;
+          statut.textContent = L("Appel en cours…", "Mangi woo…");
+          appel.hidden = false;
+          document.getElementById("raccrocher").focus();
+          minuteurs.push(setTimeout(function () {
+            statut.textContent = L("Message transmis ✓", "Yónne nañu ko ✓");
+          }, 2600));
+          minuteurs.push(setTimeout(terminerAppel, 5200));
+        });
+      });
+
+      function terminerAppel() {
+        nettoyer();
+        if (appel.hidden) return;
+        appel.hidden = true;
+        piedRelais.hidden = true;
+        piedFin.hidden = false;
+        if (contactActuel) bulleIa(contactActuel.frRecu, contactActuel.woRecu);
+        bulleIa("Je reste avec vous en attendant.", "Maangi fi ak yow ba mu woo la.");
+      }
+
+      document.getElementById("raccrocher").addEventListener("click", terminerAppel);
+      document.getElementById("pas-maintenant").addEventListener("click", function () {
+        piedRelais.hidden = true;
+        piedFin.hidden = false;
+        bulleIa("D'accord. Je reste là. Vous pouvez me parler quand vous voulez.", "Waaw. Maangi fi. Mën nga ma wax saa yu la neexee.");
+      });
+      document.getElementById("recommencer").addEventListener("click", function () { conv.demarrer(); });
+      deglouLangue.surChangement(function () { conv.demarrer(); });
+
+      conv.demarrer();
+    });
+  </script>
+</body>
+</html>

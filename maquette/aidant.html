@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deglou IA – Espace aidant</title>
+  <meta name="description" content="Espace aidant familial : nouvelles du proche et communauté d'entraide (vision future).">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div data-entete></div>
+
+  <main>
+    <div class="conteneur demo-scene">
+      <!-- Téléphone de l'aidante -->
+      <div class="telephone">
+        <div class="ecran">
+          <div class="ecran-barre"><span>19:05</span><span>Deglou · Famille</span></div>
+          <div class="ecran-entete">
+            <div class="bonjour">Bonjour Awa<small>Nouvelles de votre père, Pa Modou</small></div>
+          </div>
+          <div class="ecran-corps" style="font-size:18px">
+            <div class="rappel-carte" style="text-align:left;padding:18px">
+              <div style="font-size:16px;color:var(--texte-doux);font-weight:700">Cette semaine</div>
+              <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap">
+                <div><div style="font-size:30px;font-weight:800;color:var(--vert-fonce)">6/7</div><div style="font-size:15px">médicaments pris</div></div>
+                <div><div style="font-size:30px;font-weight:800;color:var(--terracotta)">Fatigué</div><div style="font-size:15px">moral ces derniers jours</div></div>
+              </div>
+            </div>
+
+            <div class="bulle bulle-ia" style="font-size:18px;max-width:100%;border-color:var(--terracotta-clair)">
+              <span class="auteur" style="color:var(--terracotta)">18:22 · Demande de Pa Modou</span>
+              Votre père aimerait que vous l'appeliez. Il dit qu'il se sent seul ce soir.
+            </div>
+            <button class="btn-patient appel" type="button" id="btn-appeler" style="min-height:64px;font-size:20px"><span data-i="tel"></span>Appeler Pa Modou</button>
+
+            <div class="bulle bulle-ia" style="font-size:18px;max-width:100%">
+              <span class="auteur">13:04 · Traitement</span>
+              Médicament de midi pris ✓
+            </div>
+            <div class="bulle bulle-ia" style="font-size:18px;max-width:100%">
+              <span class="auteur">09:41 · Conversation</span>
+              Bonne nuit de sommeil. Il vous passe le bonjour.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="explications">
+        <span class="surtitre">Aidant familial</span>
+        <h1>Garder le lien avec son proche</h1>
+        <p class="chapo">Awa, la fille de Pa Modou, reçoit des nouvelles simples et peut être appelée en relais. Elle ne voit que <strong>ce que son père a accepté de partager</strong>.</p>
+
+        <ol class="etapes-demo">
+          <li><span class="pastille">1</span><span><strong>Des nouvelles, pas un dossier médical</strong> : traitement pris ou non, moral général, demandes de contact.</span></li>
+          <li><span class="pastille">2</span><span><strong>Relais humain</strong> : quand Pa Modou le demande, Awa est prévenue et peut l'appeler d'un geste.</span></li>
+          <li><span class="pastille">3</span><span><strong>Partage choisi</strong> : le patient décide avec qui il partage, et peut changer d'avis à tout moment.</span></li>
+        </ol>
+        <p id="msg-appel" class="note-wolof" hidden><strong>Appel simulé.</strong> Dans la version finale, l'appel passe par le téléphone d'Awa.</p>
+      </div>
+    </div>
+
+    <!-- Communauté : vision future -->
+    <section class="section" style="background:var(--blanc)">
+      <div class="conteneur">
+        <div class="section-titre">
+          <span class="badge badge-bientot">Prochainement</span>
+          <h2 style="margin-top:14px">Communauté d'entraide des aidants</h2>
+          <p class="chapo">Un espace pour partager ses expériences et lire des témoignages adaptés. Il est pensé d'abord pour les aidants familiaux, qui portent souvent seuls le soin de leurs parents âgés.</p>
+        </div>
+
+        <div class="grille grille-3 zone-future">
+          <figure class="carte temoignage" style="margin:0">
+            <p>Quand ma mère a commencé à moins dormir, je pensais que c'était l'âge. Parler avec d'autres familles m'a aidée à demander conseil à l'infirmière.</p>
+            <footer>— Témoignage fictif · fille aidante, Pikine</footer>
+          </figure>
+          <figure class="carte temoignage" style="margin:0">
+            <p>Je travaille loin de Dakar. Recevoir un petit message quand mon père a pris ses médicaments me rassure beaucoup.</p>
+            <footer>— Témoignage fictif · fils aidant, Thiès</footer>
+          </figure>
+          <figure class="carte temoignage" style="margin:0">
+            <p>Avec mes frères, on se partage les appels du soir. On sait qui a appelé grand-père et quand.</p>
+            <footer>— Témoignage fictif · petit-fils aidant, Dakar</footer>
+          </figure>
+        </div>
+
+        <div class="grille grille-3" style="margin-top:20px">
+          <div class="carte"><div class="icone-ronde"><span data-i="bulle"></span></div><h3>Partager</h3><p>Raconter son expérience, par écrit ou par message vocal, en wolof ou en français.</p></div>
+          <div class="carte"><div class="icone-ronde"><span data-i="personnes"></span></div><h3>S'entraider</h3><p>Échanger entre aidants, avec une modération assurée par des professionnels.</p></div>
+          <div class="carte"><div class="icone-ronde"><span data-i="bouclier"></span></div><h3>En sécurité</h3><p>Aucune donnée de santé du proche n'est partagée dans la communauté.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-pied></div>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener("deglou:pret", function () {
+      var b = document.getElementById("btn-appeler");
+      b.addEventListener("click", function () {
+        b.lastChild.textContent = "Appel en cours…";
+        document.getElementById("msg-appel").hidden = false;
+      });
+    });
+  </script>
+</body>
+</html>

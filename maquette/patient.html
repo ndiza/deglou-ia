@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deglou IA – Conversation</title>
+  <meta name="description" content="Situation 1 : échange personnalisé en wolof ou en français avec l'assistant vocal.">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div data-entete></div>
+
+  <main class="conteneur demo-scene">
+    <!-- Téléphone -->
+    <div class="telephone">
+      <div class="ecran">
+        <div class="ecran-barre"><span>09:41</span><span>Deglou</span></div>
+        <div class="ecran-entete">
+          <div class="bonjour">Pa Modou<small data-fr="Bonjour" data-wo="Asalaa maalekum">Asalaa maalekum</small></div>
+          <div class="langue" role="group" aria-label="Langue">
+            <button type="button" data-langue="wo" aria-pressed="true">Wolof</button>
+            <button type="button" data-langue="fr" aria-pressed="false">Français</button>
+          </div>
+        </div>
+        <div class="ecran-corps" id="fil" aria-live="polite"></div>
+        <div class="ecran-pied">
+          <button class="micro" id="micro" type="button" aria-label="Parler à l'assistant"><span data-i="micro"></span></button>
+          <div class="micro-label" id="micro-label" data-fr="Appuyez pour parler" data-wo="Bësal ngir wax">Bësal ngir wax</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Explications pour le jury -->
+    <div class="explications">
+      <span class="surtitre">Situation 1 · Échange personnalisé</span>
+      <h1>On parle, l'assistant répond</h1>
+      <p class="chapo">Pa Modou, 74 ans, parle surtout wolof et lit peu. Il n'a qu'un geste à faire : appuyer sur le gros bouton micro.</p>
+
+      <ol class="etapes-demo">
+        <li><span class="pastille">1</span><span>L'assistant salue Pa Modou <strong>par son nom</strong>, dans sa langue.</span></li>
+        <li><span class="pastille">2</span><span>Il prend des nouvelles : sommeil, moral. C'est ainsi qu'il <strong>suit l'humeur</strong> d'un jour à l'autre.</span></li>
+        <li><span class="pastille">3</span><span>Il donne des nouvelles de la famille et annonce le prochain rappel.</span></li>
+      </ol>
+
+      <div class="groupe-btn" style="margin-top:0">
+        <button class="btn btn-vert" id="rejouer" type="button"><span data-i="rejouer"></span>Rejouer la conversation</button>
+        <a class="btn btn-clair" href="rappel.html">Situation 2 : le rappel <span data-i="fleche"></span></a>
+      </div>
+
+      <p class="note-wolof" style="margin-top:24px"><strong>À noter :</strong> le bouton <em>Wolof / Français</em> change la langue de toute la conversation. Les phrases en wolof sont indicatives : <strong>elles doivent être relues et corrigées par un locuteur natif</strong> avant la présentation. Ici, la voix est simulée par du texte et une animation.</p>
+    </div>
+  </main>
+
+  <div data-pied></div>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener("deglou:pret", function () {
+      var script = [
+        { qui: "ia", wo: "Asalaa maalekum Pa Modou, na nga def ?", fr: "Bonjour Pa Modou, comment allez-vous ?" },
+        { qui: "patient", wo: "Maangi fi rekk, jàmm rekk.", fr: "Je suis là, tout va bien, la paix seulement." },
+        { qui: "ia", wo: "Alhamdoulilah. Ndax nelaw nga bu baax démb ?", fr: "Dieu merci. Avez-vous bien dormi cette nuit ?" },
+        { qui: "patient", wo: "Waaw, nelaw naa bu baax.", fr: "Oui, j'ai bien dormi." },
+        { qui: "ia", wo: "Baax na. Sa doom Awa dafa la nuyu.", fr: "Très bien. Votre fille Awa vous passe le bonjour." },
+        { qui: "ia", wo: "Ci 13h, dinaa la fàttali sa garab.", fr: "À 13 h, je vous rappellerai votre médicament." }
+      ];
+      var conv = new DeglouConversation(script, {
+        conteneur: document.getElementById("fil"),
+        micro: document.getElementById("micro"),
+        microLabel: document.getElementById("micro-label"),
+        auteurIa: "Deglou",
+        auteurPatient: "Pa Modou"
+      });
+      conv.demarrer();
+      document.getElementById("rejouer").addEventListener("click", function () { conv.demarrer(); });
+      deglouLangue.surChangement(function () { conv.demarrer(); });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Deglou IA">
+  <circle cx="32" cy="32" r="31" fill="#2f6b4f"/>
+  <path d="M14 38c0-10 8-18 18-18s18 8 18 18" fill="none" stroke="#f6efe2" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+  <g fill="#f6efe2">
+    <rect x="17" y="28" width="5" height="12" rx="2.5"/>
+    <rect x="25" y="22" width="5" height="24" rx="2.5"/>
+    <rect x="34" y="18" width="5" height="32" rx="2.5" fill="#d9a441"/>
+    <rect x="42" y="25" width="5" height="18" rx="2.5"/>
+  </g>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#b65a34" stroke-width="3" stroke-dasharray="6 5"/>
+</svg>

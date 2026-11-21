@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deglou IA – Tableau soignant</title>
+  <meta name="description" content="Tableau de bord soignant : patients suivis, humeur sur 7 jours, observance, alertes par priorité et résumés transmis.">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="pro">
+  <div data-entete></div>
+
+  <main>
+    <div class="tb-entete">
+      <div class="conteneur tb-entete-flex">
+        <div>
+          <span class="surtitre">Espace soignant</span>
+          <h1>Service de gériatrie – Patients suivis</h1>
+          <div class="tb-meta">Connecté : infirmier·ère du service (profil de démonstration) · Psychiatre référent : service de Psychiatrie · Semaine du 15 au 21 novembre</div>
+        </div>
+        <span class="badge">Données fictives</span>
+      </div>
+    </div>
+
+    <div class="conteneur">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="tb-grille">
+        <div>
+          <section class="panneau" aria-labelledby="titre-patients">
+            <h2 id="titre-patients">Patients suivis <span class="tb-meta" style="font-weight:400">Cliquez sur une ligne pour voir le détail</span></h2>
+            <div class="table-scroll">
+              <table class="table-patients">
+                <thead>
+                  <tr>
+                    <th scope="col">Patient</th>
+                    <th scope="col">Humeur · 7 jours</th>
+                    <th scope="col">Observance</th>
+                    <th scope="col">Dernier échange</th>
+                    <th scope="col">Statut</th>
+                  </tr>
+                </thead>
+                <tbody id="lignes"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panneau" aria-labelledby="titre-detail">
+            <h2 id="titre-detail"><span id="detail-nom">Détail</span> <span id="detail-prio"></span></h2>
+            <div class="onglets" role="tablist" aria-label="Détail du patient">
+              <button role="tab" type="button" aria-selected="true" aria-controls="onglet-humeur" id="tab-humeur">Humeur sur 7 jours</button>
+              <button role="tab" type="button" aria-selected="false" aria-controls="onglet-resume" id="tab-resume">Résumé des échanges</button>
+            </div>
+            <div role="tabpanel" id="onglet-humeur" aria-labelledby="tab-humeur">
+              <div id="graphe"></div>
+              <div class="legende-humeur">
+                <span>Échelle déclarée de 1 (très mal) à 5 (très bien), d'après les échanges vocaux</span>
+                <span style="color:#2f6b4f">● Bien</span><span style="color:#c98a1a">● Moyen</span><span style="color:#b3261e">● Mal</span>
+              </div>
+            </div>
+            <div role="tabpanel" id="onglet-resume" aria-labelledby="tab-resume" hidden>
+              <dl class="resume" id="resume"></dl>
+              <p class="mention-ia">Résumé généré automatiquement à partir des échanges vocaux. À vérifier par le soignant : il ne constitue pas un diagnostic.</p>
+            </div>
+          </section>
+        </div>
+
+        <aside>
+          <section class="panneau" aria-labelledby="titre-alertes">
+            <h2 id="titre-alertes">Alertes <span class="tb-meta" style="font-weight:400">par priorité</span></h2>
+            <ul class="alertes" id="alertes"></ul>
+          </section>
+
+          <section class="panneau">
+            <h2>Comment les alertes sont classées</h2>
+            <ul class="alertes" style="font-size:.85rem">
+              <li><span class="prio prio-haute">Haute</span> Détresse exprimée plusieurs jours de suite, ou propos inquiétants. À traiter dans la journée.</li>
+              <li><span class="prio prio-moyenne">Moyenne</span> Baisse de l'humeur, sommeil, isolement, ou plusieurs prises manquées.</li>
+              <li><span class="prio prio-basse">Basse</span> Information utile, sans urgence.</li>
+            </ul>
+            <p class="mention-ia">Les seuils sont des exemples. Ils seront définis avec les équipes de gériatrie et de psychiatrie.</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div data-pied></div>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener("deglou:pret", function () {
+      var JOURS = ["Sam", "Dim", "Lun", "Mar", "Mer", "Jeu", "Ven"];
+
+      var PATIENTS = [
+        {
+          id: "modou", nom: "Pa Modou D.", info: "74 ans · wolof · chambre 12",
+          humeur: [4, 4, 3, 3, 2, 2, 2], observance: 86, dernier: "Aujourd'hui 18:20", prio: "moyenne",
+          resume: [
+            ["Ce qu'il exprime", "Fatigue, ne dort plus, se sent seul (aujourd'hui, en wolof)."],
+            ["Évolution", "Humeur en baisse depuis 4 jours. Évoque moins ses activités habituelles."],
+            ["Traitement", "6 prises sur 7 confirmées. Un rappel reporté lundi, pris 30 min plus tard."],
+            ["Relais", "A demandé que sa fille Awa le rappelle. Awa a été prévenue à 18:22."]
+          ]
+        },
+        {
+          id: "fatou", nom: "Yaay Fatou S.", info: "70 ans · wolof · consultation externe",
+          humeur: [3, 2, 2, 2, 1, 2, 1], observance: 57, dernier: "Aujourd'hui 10:05", prio: "haute",
+          resume: [
+            ["Ce qu'elle exprime", "Dit à plusieurs reprises qu'elle « n'a plus de force » et qu'elle « pense beaucoup »."],
+            ["Évolution", "Humeur basse 5 jours sur 7. Refuse le relais proposé hier soir."],
+            ["Traitement", "4 prises sur 7 confirmées. 3 rappels sans réponse."],
+            ["Relais", "Aucun relais accepté. Appel du soignant conseillé aujourd'hui."]
+          ]
+        },
+        {
+          id: "diarra", nom: "Mame Diarra N.", info: "78 ans · français · chambre 4",
+          humeur: [4, 4, 5, 4, 4, 5, 4], observance: 100, dernier: "Aujourd'hui 13:02", prio: "basse",
+          resume: [
+            ["Ce qu'elle exprime", "Contente de la visite de ses petits-enfants le week-end."],
+            ["Évolution", "Humeur stable et bonne."],
+            ["Traitement", "7 prises sur 7 confirmées."],
+            ["Relais", "Aucun relais nécessaire."]
+          ]
+        },
+        {
+          id: "ousmane", nom: "Ousmane F.", info: "81 ans · wolof · chambre 9",
+          humeur: [3, 3, 4, 3, 3, 3, 3], observance: 71, dernier: "Hier 19:40", prio: "moyenne",
+          resume: [
+            ["Ce qu'il exprime", "Douleurs au genou, gêné pour marcher jusqu'à la mosquée."],
+            ["Évolution", "Humeur stable, moyenne."],
+            ["Traitement", "5 prises sur 7 confirmées. Oublie souvent la prise du soir."],
+            ["Relais", "Son fils souhaite recevoir les rappels du soir."]
+          ]
+        },
+        {
+          id: "coumba", nom: "Ndèye Coumba B.", info: "69 ans · wolof et français · externe",
+          humeur: [3, 4, 4, 4, 4, 4, 5], observance: 93, dernier: "Aujourd'hui 08:15", prio: "basse",
+          resume: [
+            ["Ce qu'elle exprime", "Dort mieux depuis une semaine."],
+            ["Évolution", "Humeur en hausse."],
+            ["Traitement", "13 prises sur 14 confirmées (2 par jour)."],
+            ["Relais", "Aucun relais nécessaire."]
+          ]
+        }
+      ];
+
+      var ALERTES = [
+        { patient: "fatou", prio: "haute", qui: "Yaay Fatou S.", quand: "Aujourd'hui 10:05", texte: "Humeur basse 5 jours sur 7, propos de grande fatigue. Relais refusé hier soir." },
+        { patient: "modou", prio: "moyenne", qui: "Pa Modou D.", quand: "Aujourd'hui 18:20", texte: "Fatigue, troubles du sommeil, solitude exprimés. Relais vers sa fille Awa accepté." },
+        { patient: "fatou", prio: "moyenne", qui: "Yaay Fatou S.", quand: "Hier 21:00", texte: "3 rappels de traitement sans réponse cette semaine." },
+        { patient: "ousmane", prio: "moyenne", qui: "Ousmane F.", quand: "Hier 19:40", texte: "Prise du soir oubliée 2 fois. Le fils propose d'aider." },
+        { patient: "diarra", prio: "basse", qui: "Mame Diarra N.", quand: "Aujourd'hui 13:02", texte: "Demande à quelle heure passe le médecin demain." }
+      ];
+
+      var LIBELLE = { haute: "Haute", moyenne: "Moyenne", basse: "Basse" };
+      var ORDRE = { haute: 0, moyenne: 1, basse: 2 };
+
+      function couleurObs(v) { return v >= 85 ? "#2f6b4f" : v >= 70 ? "#c98a1a" : "#b3261e"; }
+      function prioHtml(p) { return '<span class="prio prio-' + p + '">' + LIBELLE[p] + "</span>"; }
+
+      // Indicateurs
+      var moyObs = Math.round(PATIENTS.reduce(function (s, p) { return s + p.observance; }, 0) / PATIENTS.length);
+      var nbHautes = ALERTES.filter(function (a) { return a.prio === "haute"; }).length;
+      document.getElementById("kpis").innerHTML =
+        '<div class="kpi"><div class="label">Patients suivis</div><div class="valeur">' + PATIENTS.length + '</div><div class="detail">dans le service</div></div>' +
+        '<div class="kpi alerte"><div class="label">Alertes priorité haute</div><div class="valeur">' + nbHautes + '</div><div class="detail">à traiter aujourd\'hui</div></div>' +
+        '<div class="kpi"><div class="label">Observance moyenne</div><div class="valeur">' + moyObs + ' %</div><div class="detail">prises confirmées sur 7 jours</div></div>' +
+        '<div class="kpi"><div class="label">Relais humains</div><div class="valeur">3</div><div class="detail">proposés cette semaine, 2 acceptés</div></div>';
+
+      // Liste des patients
+      var tri = PATIENTS.slice().sort(function (a, b) { return ORDRE[a.prio] - ORDRE[b.prio]; });
+      var tbody = document.getElementById("lignes");
+      tbody.innerHTML = tri.map(function (p) {
+        return '<tr data-id="' + p.id + '" tabindex="0">' +
+          '<td><div class="patient-nom">' + p.nom + '</div><div class="patient-info">' + p.info + "</div></td>" +
+          "<td>" + deglouSparkline(p.humeur) + "</td>" +
+          '<td><div class="jauge"><div class="jauge-barre"><span style="width:' + p.observance + "%;background:" + couleurObs(p.observance) + '"></span></div><span class="jauge-val">' + p.observance + " %</span></div></td>" +
+          '<td style="white-space:nowrap">' + p.dernier + "</td>" +
+          "<td>" + prioHtml(p.prio) + "</td></tr>";
+      }).join("");
+
+      function selectionner(id) {
+        var p = PATIENTS.find(function (x) { return x.id === id; });
+        if (!p) return;
+        tbody.querySelectorAll("tr").forEach(function (tr) { tr.classList.toggle("selection", tr.getAttribute("data-id") === id); });
+        document.getElementById("detail-nom").textContent = p.nom;
+        document.getElementById("detail-prio").innerHTML = prioHtml(p.prio);
+        document.getElementById("graphe").innerHTML = deglouGrapheHumeur(p.humeur, JOURS);
+        var dl = document.getElementById("resume");
+        dl.innerHTML = "";
+        p.resume.forEach(function (r) {
+          var dt = document.createElement("dt"); dt.textContent = r[0];
+          var dd = document.createElement("dd"); dd.textContent = r[1];
+          dl.appendChild(dt); dl.appendChild(dd);
+        });
+      }
+
+      tbody.addEventListener("click", function (e) {
+        var tr = e.target.closest("tr[data-id]");
+        if (tr) selectionner(tr.getAttribute("data-id"));
+      });
+      tbody.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var tr = e.target.closest("tr[data-id]");
+        if (tr) { e.preventDefault(); selectionner(tr.getAttribute("data-id")); }
+      });
+
+      // Onglets
+      var tabs = [document.getElementById("tab-humeur"), document.getElementById("tab-resume")];
+      tabs.forEach(function (t) {
+        t.addEventListener("click", function () {
+          tabs.forEach(function (x) {
+            var actif = x === t;
+            x.setAttribute("aria-selected", actif ? "true" : "false");
+            document.getElementById(x.getAttribute("aria-controls")).hidden = !actif;
+          });
+        });
+      });
+
+      // Alertes
+      var ul = document.getElementById("alertes");
+      ul.innerHTML = ALERTES.slice().sort(function (a, b) { return ORDRE[a.prio] - ORDRE[b.prio]; }).map(function (a, i) {
+        return '<li class="alerte-item ' + a.prio + '">' +
+          '<div class="ligne1"><span class="qui">' + a.qui + "</span>" + prioHtml(a.prio) + "</div>" +
+          "<div>" + a.texte + "</div>" +
+          '<div class="quand">' + a.quand + "</div>" +
+          '<div class="alerte-actions">' +
+            '<button class="btn-mini plein" type="button" data-action="appeler">Appeler</button>' +
+            '<button class="btn-mini" type="button" data-action="voir" data-patient="' + a.patient + '">Voir le patient</button>' +
+            '<button class="btn-mini" type="button" data-action="traiter">Marquer traitée</button>' +
+          "</div></li>";
+      }).join("");
+
+      ul.addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-action]");
+        if (!b) return;
+        var action = b.getAttribute("data-action");
+        if (action === "voir") {
+          selectionner(b.getAttribute("data-patient"));
+          document.getElementById("titre-detail").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (action === "appeler") {
+          b.textContent = "Appel simulé ✓";
+          b.disabled = true;
+        } else if (action === "traiter") {
+          var li = b.closest("li");
+          li.style.opacity = ".45";
+          b.textContent = "Traitée ✓";
+          b.disabled = true;
+        }
+      });
+
+      selectionner(tri[0].id);
+    });
+  </script>
+</body>
+</html>

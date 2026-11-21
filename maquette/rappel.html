@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deglou IA – Rappel</title>
+  <meta name="description" content="Situation 2 : rappel de traitement vocal avec deux gros boutons.">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div data-entete></div>
+
+  <main class="conteneur demo-scene">
+    <div class="telephone">
+      <div class="ecran">
+        <div class="ecran-barre"><span>13:00</span><span>Deglou</span></div>
+        <div class="ecran-entete">
+          <div class="bonjour">Pa Modou<small data-fr="Rappel de traitement" data-wo="Fàttali garab">Fàttali garab</small></div>
+          <div class="langue" role="group" aria-label="Langue">
+            <button type="button" data-langue="wo" aria-pressed="true">Wolof</button>
+            <button type="button" data-langue="fr" aria-pressed="false">Français</button>
+          </div>
+        </div>
+
+        <div class="ecran-corps" id="zone" aria-live="polite">
+          <!-- Vue « rappel » -->
+          <div id="vue-rappel">
+            <div class="parle" id="parle" style="margin-bottom:14px"><span class="onde" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span data-fr="L'assistant parle…" data-wo="Deglou mungi wax…">Deglou mungi wax…</span></div>
+            <div class="rappel-carte">
+              <div class="rappel-heure">13:00</div>
+              <div class="rappel-titre" data-fr="C'est l'heure de votre médicament" data-wo="Waxtu garab bi jot na">Waxtu garab bi jot na</div>
+              <p style="font-size:20px;margin:0;color:var(--texte-doux)" data-fr="Pa Modou, vous l'avez pris aujourd'hui ?" data-wo="Pa Modou, ndax naan nga sa garab tey ?">Pa Modou, ndax naan nga sa garab tey ?</p>
+              <div class="rappel-medoc"><span class="pilule" aria-hidden="true"></span><span data-fr="1 comprimé, avec le repas" data-wo="Benn garab, ak lekk bi">Benn garab, ak lekk bi</span></div>
+            </div>
+          </div>
+
+          <!-- Vue « pris » -->
+          <div id="vue-pris" class="retour-ecran" hidden>
+            <div class="grand-icone"><span data-i="coche"></span></div>
+            <p><span data-fr="Merci, c'est noté !" data-wo="Jërëjëf, bind naa ko !">Jërëjëf, bind naa ko !</span>
+              <small data-fr="Votre infirmière le verra dans votre suivi." data-wo="Sa infirmière dina ko gis.">Sa infirmière dina ko gis.</small></p>
+          </div>
+
+          <!-- Vue « plus tard » -->
+          <div id="vue-tard" class="retour-ecran" hidden>
+            <div class="grand-icone terra"><span data-i="horloge"></span></div>
+            <p><span data-fr="D'accord, je vous le rappelle dans 30 minutes." data-wo="Waaw, dinaa la ko fàttali ci 30 simili.">Waaw, dinaa la ko fàttali ci 30 simili.</span>
+              <small>13:30</small></p>
+          </div>
+        </div>
+
+        <div class="ecran-pied" id="actions">
+          <button class="btn-patient oui" id="btn-pris" type="button"><span data-i="coche"></span><span data-fr="Je l'ai pris" data-wo="Naan naa ko">Naan naa ko</span></button>
+          <button class="btn-patient plus-tard" id="btn-tard" type="button"><span data-i="horloge"></span><span data-fr="Rappelle-moi plus tard" data-wo="Fàttali ma ci kanam">Fàttali ma ci kanam</span></button>
+        </div>
+        <div class="ecran-pied" id="actions-fin" hidden>
+          <button class="btn-patient secondaire" id="btn-recommencer" type="button"><span data-i="rejouer"></span><span data-fr="Revoir le rappel" data-wo="Gis waat fàttali bi">Gis waat fàttali bi</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="explications">
+      <span class="surtitre">Situation 2 · Observance thérapeutique</span>
+      <h1>« C'est l'heure de votre médicament »</h1>
+      <p class="chapo">À l'heure prévue, l'assistant prévient Pa Modou à voix haute. L'écran ne montre que l'essentiel : <strong>deux très gros boutons</strong>, avec une icône et du texte.</p>
+
+      <ol class="etapes-demo">
+        <li><span class="pastille">1</span><span>Le rappel est dit à voix haute, dans la langue choisie. Pas besoin de lire.</span></li>
+        <li><span class="pastille">2</span><span>Pa Modou répond <strong>de vive voix</strong> ou appuie sur un bouton.</span></li>
+        <li><span class="pastille">3</span><span>La réponse rejoint le <strong>taux d'observance</strong> visible par le soignant. Si plusieurs prises sont manquées, une alerte est créée.</span></li>
+      </ol>
+
+      <div class="groupe-btn" style="margin-top:0">
+        <a class="btn btn-clair" href="patient.html"><span data-i="fleche_g"></span>Situation 1</a>
+        <a class="btn btn-vert" href="difficulte.html">Situation 3 : une difficulté <span data-i="fleche"></span></a>
+      </div>
+
+      <p class="note-wolof" style="margin-top:24px">Le nom du médicament n'est pas affiché : la maquette reste générique. Pour le pilote, l'idée est de relier ce rappel à un <strong>pilulier connecté</strong> (étape 3 de la feuille de route). Phrases wolof à faire valider par un locuteur natif.</p>
+    </div>
+  </main>
+
+  <div data-pied></div>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener("deglou:pret", function () {
+      var vues = {
+        rappel: document.getElementById("vue-rappel"),
+        pris: document.getElementById("vue-pris"),
+        tard: document.getElementById("vue-tard")
+      };
+      var actions = document.getElementById("actions");
+      var actionsFin = document.getElementById("actions-fin");
+      var parle = document.getElementById("parle");
+      var minuteur;
+
+      function montrer(nom) {
+        Object.keys(vues).forEach(function (k) { vues[k].hidden = k !== nom; });
+        actions.hidden = nom !== "rappel";
+        actionsFin.hidden = nom === "rappel";
+        if (nom === "rappel") {
+          parle.hidden = false;
+          clearTimeout(minuteur);
+          minuteur = setTimeout(function () { parle.hidden = true; }, 2800);
+        }
+      }
+
+      document.getElementById("btn-pris").addEventListener("click", function () { montrer("pris"); });
+      document.getElementById("btn-tard").addEventListener("click", function () { montrer("tard"); });
+      document.getElementById("btn-recommencer").addEventListener("click", function () { montrer("rappel"); });
+      deglouLangue.surChangement(function () { if (!vues.rappel.hidden) montrer("rappel"); });
+      montrer("rappel");
+    });
+  </script>
+</body>
+</html>
