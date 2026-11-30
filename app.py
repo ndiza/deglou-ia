@@ -27,8 +27,20 @@ PAGES = [
 HAUTEUR = 920
 
 
+def signature_maquette() -> str:
+    """Change dès qu'un fichier de la maquette change.
+
+    Sert de clé aux caches : sans elle, Streamlit Cloud garde l'ancienne
+    version des pages après un `git push` (le code des fonctions, lui, n'a pas changé).
+    """
+    return "|".join(
+        f"{f.relative_to(RACINE)}:{f.stat().st_mtime_ns}:{f.stat().st_size}"
+        for f in sorted(RACINE.rglob("*")) if f.is_file()
+    )
+
+
 @st.cache_data
-def construire_pages() -> dict[str, str]:
+def construire_pages(signature: str = "") -> dict[str, str]:
     css = (RACINE / "css" / "style.css").read_text(encoding="utf-8")
     js = (RACINE / "js" / "main.js").read_text(encoding="utf-8")
     logo = (RACINE / "img" / "logo.svg").read_bytes()
@@ -49,7 +61,7 @@ def construire_pages() -> dict[str, str]:
 
 
 @st.cache_data
-def construire_audio() -> dict[str, str]:
+def construire_audio(signature: str = "") -> dict[str, str]:
     """Messages vocaux encodés, lus par main.js via window.parent.DEGLOU_AUDIO."""
     audio = {}
     for fichier in sorted((RACINE / "audio").glob("*/*.mp3")):
@@ -102,6 +114,7 @@ st.markdown(
 demande = st.query_params.get("page", "index")
 depart = f"{demande}.html" if f"{demande}.html" in PAGES else "index.html"
 
+cle = signature_maquette()
 components.html(
-    routeur(construire_pages(), construire_audio(), depart), height=HAUTEUR, scrolling=False
+    routeur(construire_pages(signature=cle), construire_audio(cle), depart), height=HAUTEUR, scrolling=False
 )
