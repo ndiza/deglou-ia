@@ -85,13 +85,12 @@
 
       function L(fr, wo) { return deglouLangue.get() === "wo" ? wo : fr; }
 
-      function bulleIa(fr, wo) {
-        var b = document.createElement("div");
-        b.className = "bulle bulle-ia";
-        b.innerHTML = '<span class="auteur">Deglou</span>';
-        b.appendChild(document.createTextNode(L(fr, wo)));
+      // Message vocal de l'assistant, lu automatiquement.
+      function bulleIa(audio, fr, wo) {
+        var b = deglouVoix.bulle({ qui: "ia", audio: audio, fr: fr, wo: wo }, "Deglou");
         fil.appendChild(b);
         fil.scrollTop = fil.scrollHeight;
+        return b.lire();
       }
 
       function nettoyer() {
@@ -100,10 +99,10 @@
       }
 
       var script = [
-        { qui: "ia", wo: "Pa Modou, na nga def tey ?", fr: "Pa Modou, comment allez-vous aujourd'hui ?" },
-        { qui: "patient", wo: "Dama sonn, duma nelaw, dama wéet.", fr: "Je me sens fatigué, je ne dors plus, je suis seul." },
-        { qui: "ia", wo: "Jërëjëf ci li nga ma wax, Pa Modou. Li ngay yëg am na solo.", fr: "Merci de me l'avoir dit, Pa Modou. Ce que vous ressentez est important." },
-        { qui: "ia", wo: "Ndax bëgg nga ma woo infirmière bi walla sa doom Awa, mu woo la ?", fr: "Voulez-vous que je prévienne l'infirmière ou votre fille Awa pour qu'elle vous appelle ?" }
+        { audio: "diff-1", qui: "ia", wo: "Pa Modou, na nga def tey ?", fr: "Pa Modou, comment allez-vous aujourd'hui ?" },
+        { audio: "diff-2", qui: "patient", wo: "Dama sonn, duma nelaw, dama wéet.", fr: "Je me sens fatigué, je ne dors plus, je suis seul." },
+        { audio: "diff-3", qui: "ia", wo: "Jërëjëf ci li nga ma wax, Pa Modou. Li ngay yëg am na solo.", fr: "Merci de me l'avoir dit, Pa Modou. Ce que vous ressentez est important." },
+        { audio: "diff-4", qui: "ia", wo: "Ndax bëgg nga ma woo infirmière bi walla sa doom Awa, mu woo la ?", fr: "Voulez-vous que je prévienne l'infirmière ou votre fille Awa pour qu'elle vous appelle ?" }
       ];
 
       var conv = new DeglouConversation(script, {
@@ -126,8 +125,8 @@
       });
 
       var contacts = {
-        infirmiere: { nom: "Infirmière du service", initiales: "IN", frRecu: "L'infirmière est prévenue. Elle vous rappelle très vite.", woRecu: "Infirmière bi yégg na ko. Dina la woo léegi." },
-        awa: { nom: "Awa (ma fille)", initiales: "AW", frRecu: "Awa est prévenue. Elle vous rappelle très vite.", woRecu: "Awa yégg na ko. Dina la woo léegi." }
+        infirmiere: { nom: "Infirmière du service", initiales: "IN", audio: "diff-infirmiere", frRecu: "L'infirmière est prévenue. Elle vous rappelle très vite.", woRecu: "Infirmière bi yégg na ko. Dina la woo léegi." },
+        awa: { nom: "Awa (ma fille)", initiales: "AW", audio: "diff-awa", frRecu: "Awa est prévenue. Elle vous rappelle très vite.", woRecu: "Awa yégg na ko. Dina la woo léegi." }
       };
       var contactActuel = null;
 
@@ -152,15 +151,18 @@
         appel.hidden = true;
         piedRelais.hidden = true;
         piedFin.hidden = false;
-        if (contactActuel) bulleIa(contactActuel.frRecu, contactActuel.woRecu);
-        bulleIa("Je reste avec vous en attendant.", "Maangi fi ak yow ba mu woo la.");
+        var c = contactActuel;
+        bulleIa(c.audio, c.frRecu, c.woRecu).then(function () {
+          if (piedFin.hidden) return; // scène relancée entre-temps
+          bulleIa("diff-reste", "Je reste avec vous en attendant.", "Maangi fi ak yow ba mu woo la.");
+        });
       }
 
       document.getElementById("raccrocher").addEventListener("click", terminerAppel);
       document.getElementById("pas-maintenant").addEventListener("click", function () {
         piedRelais.hidden = true;
         piedFin.hidden = false;
-        bulleIa("D'accord. Je reste là. Vous pouvez me parler quand vous voulez.", "Waaw. Maangi fi. Mën nga ma wax saa yu la neexee.");
+        bulleIa("diff-pas-maintenant", "D'accord. Je reste là. Vous pouvez me parler quand vous voulez.", "Waaw. Maangi fi. Mën nga ma wax saa yu la neexee.");
       });
       document.getElementById("recommencer").addEventListener("click", function () { conv.demarrer(); });
       deglouLangue.surChangement(function () { conv.demarrer(); });

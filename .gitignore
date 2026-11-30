@@ -5,3 +5,5 @@ venv/
 .streamlit/secrets.toml
 .claude/
 universal.md
+.venv-tts/
+.tts-models/

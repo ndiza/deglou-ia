@@ -2,7 +2,8 @@
 
 Les pages de `maquette/` sont autonomes. Pour Streamlit, chaque page est
 "aplatie" (CSS, JS et logo intégrés), puis affichée dans une iframe.
-Un petit routeur JavaScript remplace la navigation entre fichiers .html.
+Un petit routeur JavaScript remplace la navigation entre fichiers .html,
+et fournit les messages vocaux (maquette/audio) encodés en base64.
 """
 
 import base64
@@ -47,9 +48,20 @@ def construire_pages() -> dict[str, str]:
     return pages
 
 
-def routeur(pages: dict[str, str], depart: str) -> str:
+@st.cache_data
+def construire_audio() -> dict[str, str]:
+    """Messages vocaux encodés, lus par main.js via window.parent.DEGLOU_AUDIO."""
+    audio = {}
+    for fichier in sorted((RACINE / "audio").glob("*/*.mp3")):
+        cle = f"{fichier.parent.name}/{fichier.stem}"
+        audio[cle] = "data:audio/mpeg;base64," + base64.b64encode(fichier.read_bytes()).decode()
+    return audio
+
+
+def routeur(pages: dict[str, str], audio: dict[str, str], depart: str) -> str:
     # "</" est échappé pour ne pas fermer la balise <script> du routeur.
     donnees = json.dumps(pages).replace("</", "<\\/")
+    voix = json.dumps(audio)
     return f"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <style>html,body{{margin:0;height:100%;background:#f6efe2}}
@@ -57,6 +69,7 @@ iframe{{border:0;width:100%;height:100%;display:block}}</style></head>
 <body><iframe id="vue" title="Maquette Deglou IA"></iframe>
 <script>
   var PAGES = {donnees};
+  window.DEGLOU_AUDIO = {voix};
   var vue = document.getElementById("vue");
   window.deglouNaviguer = function (href) {{
     var morceaux = href.split("#");
@@ -89,4 +102,6 @@ st.markdown(
 demande = st.query_params.get("page", "index")
 depart = f"{demande}.html" if f"{demande}.html" in PAGES else "index.html"
 
-components.html(routeur(construire_pages(), depart), height=HAUTEUR, scrolling=False)
+components.html(
+    routeur(construire_pages(), construire_audio(), depart), height=HAUTEUR, scrolling=False
+)

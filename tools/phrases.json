@@ -1,0 +1,26 @@
+{
+  "_note": "Texte prononcé par les voix de synthèse. Garder en accord avec les scripts des pages HTML. 'tts' remplace le texte quand la prononciation doit être écrite autrement (chiffres, heures).",
+  "phrases": [
+    { "id": "conv-1", "qui": "ia",      "fr": "Bonjour Pa Modou, comment allez-vous ?", "wo": "Asalaa maalekum Pa Modou, na nga def ?" },
+    { "id": "conv-2", "qui": "patient", "fr": "Je suis là, tout va bien, la paix seulement.", "wo": "Maangi fi rekk, jàmm rekk." },
+    { "id": "conv-3", "qui": "ia",      "fr": "Dieu merci. Avez-vous bien dormi cette nuit ?", "wo": "Alhamdoulilah. Ndax nelaw nga bu baax démb ?" },
+    { "id": "conv-4", "qui": "patient", "fr": "Oui, j'ai bien dormi.", "wo": "Waaw, nelaw naa bu baax." },
+    { "id": "conv-5", "qui": "ia",      "fr": "Très bien. Votre fille Awa vous passe le bonjour.", "wo": "Baax na. Sa doom Awa dafa la nuyu." },
+    { "id": "conv-6", "qui": "ia",      "fr": "À 13 h, je vous rappellerai votre médicament.", "tts_fr": "À treize heures, je vous rappellerai votre médicament.", "wo": "Ci bëccëg, dinaa la fàttali sa garab." },
+
+    { "id": "rappel-1",       "qui": "ia",      "fr": "Pa Modou, c'est l'heure de votre médicament. Vous l'avez pris aujourd'hui ?", "wo": "Pa Modou, waxtu garab bi jot na. Ndax naan nga sa garab tey ?" },
+    { "id": "rappel-pris",    "qui": "patient", "fr": "Je l'ai pris.", "wo": "Naan naa ko." },
+    { "id": "rappel-pris-ia", "qui": "ia",      "fr": "Merci, c'est noté ! Votre infirmière le verra dans votre suivi.", "wo": "Jërëjëf, bind naa ko ! Sa infirmière dina ko gis." },
+    { "id": "rappel-tard",    "qui": "patient", "fr": "Rappelle-moi plus tard.", "wo": "Fàttali ma ci kanam." },
+    { "id": "rappel-tard-ia", "qui": "ia",      "fr": "D'accord, je vous le rappelle dans 30 minutes.", "tts_fr": "D'accord, je vous le rappelle dans trente minutes.", "wo": "Waaw, dinaa la ko fàttali ci fanweeri simili." },
+
+    { "id": "diff-1",          "qui": "ia",      "fr": "Pa Modou, comment allez-vous aujourd'hui ?", "wo": "Pa Modou, na nga def tey ?" },
+    { "id": "diff-2",          "qui": "patient", "fr": "Je me sens fatigué, je ne dors plus, je suis seul.", "wo": "Dama sonn, duma nelaw, dama wéet." },
+    { "id": "diff-3",          "qui": "ia",      "fr": "Merci de me l'avoir dit, Pa Modou. Ce que vous ressentez est important.", "wo": "Jërëjëf ci li nga ma wax, Pa Modou. Li ngay yëg am na solo." },
+    { "id": "diff-4",          "qui": "ia",      "fr": "Voulez-vous que je prévienne l'infirmière ou votre fille Awa pour qu'elle vous appelle ?", "wo": "Ndax bëgg nga ma woo infirmière bi walla sa doom Awa, mu woo la ?" },
+    { "id": "diff-infirmiere", "qui": "ia",      "fr": "L'infirmière est prévenue. Elle vous rappelle très vite.", "wo": "Infirmière bi yégg na ko. Dina la woo léegi." },
+    { "id": "diff-awa",        "qui": "ia",      "fr": "Awa est prévenue. Elle vous rappelle très vite.", "wo": "Awa yégg na ko. Dina la woo léegi." },
+    { "id": "diff-reste",      "qui": "ia",      "fr": "Je reste avec vous en attendant.", "wo": "Maangi fi ak yow ba mu woo la." },
+    { "id": "diff-pas-maintenant", "qui": "ia",  "fr": "D'accord. Je reste là. Vous pouvez me parler quand vous voulez.", "wo": "Waaw. Maangi fi. Mën nga ma wax saa yu la neexee." }
+  ]
+}

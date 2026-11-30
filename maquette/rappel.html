@@ -26,7 +26,7 @@
         <div class="ecran-corps" id="zone" aria-live="polite">
           <!-- Vue « rappel » -->
           <div id="vue-rappel">
-            <div class="parle" id="parle" style="margin-bottom:14px"><span class="onde" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span data-fr="L'assistant parle…" data-wo="Deglou mungi wax…">Deglou mungi wax…</span></div>
+            <div class="parle" id="parle" style="margin:0 auto 14px"><span class="onde" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span data-fr="L'assistant parle…" data-wo="Deglou mungi wax…">Deglou mungi wax…</span></div>
             <div class="rappel-carte">
               <div class="rappel-heure">13:00</div>
               <div class="rappel-titre" data-fr="C'est l'heure de votre médicament" data-wo="Waxtu garab bi jot na">Waxtu garab bi jot na</div>
@@ -92,24 +92,54 @@
       var actions = document.getElementById("actions");
       var actionsFin = document.getElementById("actions-fin");
       var parle = document.getElementById("parle");
-      var minuteur;
+      var btnPris = document.getElementById("btn-pris");
+      var btnTard = document.getElementById("btn-tard");
+      var boutons = [btnPris, btnTard];
+      var scene = 0; // incrémenté à chaque changement : ignore les fins de lecture périmées
 
       function montrer(nom) {
         Object.keys(vues).forEach(function (k) { vues[k].hidden = k !== nom; });
         actions.hidden = nom !== "rappel";
         actionsFin.hidden = nom === "rappel";
-        if (nom === "rappel") {
-          parle.hidden = false;
-          clearTimeout(minuteur);
-          minuteur = setTimeout(function () { parle.hidden = true; }, 2800);
-        }
       }
 
-      document.getElementById("btn-pris").addEventListener("click", function () { montrer("pris"); });
-      document.getElementById("btn-tard").addEventListener("click", function () { montrer("tard"); });
-      document.getElementById("btn-recommencer").addEventListener("click", function () { montrer("rappel"); });
-      deglouLangue.surChangement(function () { if (!vues.rappel.hidden) montrer("rappel"); });
-      montrer("rappel");
+      // L'assistant lit un message ; l'onde « parle » s'affiche pendant la lecture.
+      function assistantDit(audio, numero) {
+        parle.hidden = false;
+        return deglouVoix.jouer(audio).then(function () {
+          if (numero === scene) parle.hidden = true;
+        });
+      }
+
+      function lancerRappel() {
+        var numero = ++scene;
+        deglouVoix.arreter();
+        boutons.forEach(function (b) { b.disabled = false; b.classList.remove("choisi"); });
+        montrer("rappel");
+        assistantDit("rappel-1", numero);
+      }
+
+      // Pa Modou répond à voix haute (le bouton fait la même chose que sa voix),
+      // puis l'assistant confirme.
+      function repondre(bouton, vue, voixPatient, voixIa) {
+        var numero = ++scene;
+        parle.hidden = true;
+        boutons.forEach(function (b) { b.disabled = true; b.classList.toggle("choisi", b === bouton); });
+        deglouVoix.jouer(voixPatient).then(function () {
+          if (numero !== scene) return;
+          montrer(vue);
+          vues[vue].insertBefore(parle, vues[vue].firstChild);
+          return assistantDit(voixIa, numero);
+        }).then(function () {
+          if (numero === scene) vues.rappel.insertBefore(parle, vues.rappel.firstChild);
+        });
+      }
+
+      btnPris.addEventListener("click", function () { repondre(btnPris, "pris", "rappel-pris", "rappel-pris-ia"); });
+      btnTard.addEventListener("click", function () { repondre(btnTard, "tard", "rappel-tard", "rappel-tard-ia"); });
+      document.getElementById("btn-recommencer").addEventListener("click", lancerRappel);
+      deglouLangue.surChangement(lancerRappel);
+      lancerRappel();
     });
   </script>
 </body>

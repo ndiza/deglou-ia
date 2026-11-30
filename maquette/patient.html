@@ -48,7 +48,7 @@
         <a class="btn btn-clair" href="rappel.html">Situation 2 : le rappel <span data-i="fleche"></span></a>
       </div>
 
-      <p class="note-wolof" style="margin-top:24px"><strong>À noter :</strong> le bouton <em>Wolof / Français</em> change la langue de toute la conversation. Les phrases en wolof sont indicatives : <strong>elles doivent être relues et corrigées par un locuteur natif</strong> avant la présentation. Ici, la voix est simulée par du texte et une animation.</p>
+      <p class="note-wolof" style="margin-top:24px"><strong>À noter :</strong> le bouton <em>Wolof / Français</em> change la langue de toute la conversation. Les phrases en wolof sont indicatives : <strong>elles doivent être relues et corrigées par un locuteur natif</strong> avant la présentation. Les voix sont des <strong>voix de synthèse</strong> générées pour la démonstration.</p>
     </div>
   </main>
 
@@ -57,12 +57,12 @@
   <script>
     document.addEventListener("deglou:pret", function () {
       var script = [
-        { qui: "ia", wo: "Asalaa maalekum Pa Modou, na nga def ?", fr: "Bonjour Pa Modou, comment allez-vous ?" },
-        { qui: "patient", wo: "Maangi fi rekk, jàmm rekk.", fr: "Je suis là, tout va bien, la paix seulement." },
-        { qui: "ia", wo: "Alhamdoulilah. Ndax nelaw nga bu baax démb ?", fr: "Dieu merci. Avez-vous bien dormi cette nuit ?" },
-        { qui: "patient", wo: "Waaw, nelaw naa bu baax.", fr: "Oui, j'ai bien dormi." },
-        { qui: "ia", wo: "Baax na. Sa doom Awa dafa la nuyu.", fr: "Très bien. Votre fille Awa vous passe le bonjour." },
-        { qui: "ia", wo: "Ci 13h, dinaa la fàttali sa garab.", fr: "À 13 h, je vous rappellerai votre médicament." }
+        { audio: "conv-1", qui: "ia", wo: "Asalaa maalekum Pa Modou, na nga def ?", fr: "Bonjour Pa Modou, comment allez-vous ?" },
+        { audio: "conv-2", qui: "patient", wo: "Maangi fi rekk, jàmm rekk.", fr: "Je suis là, tout va bien, la paix seulement." },
+        { audio: "conv-3", qui: "ia", wo: "Alhamdoulilah. Ndax nelaw nga bu baax démb ?", fr: "Dieu merci. Avez-vous bien dormi cette nuit ?" },
+        { audio: "conv-4", qui: "patient", wo: "Waaw, nelaw naa bu baax.", fr: "Oui, j'ai bien dormi." },
+        { audio: "conv-5", qui: "ia", wo: "Baax na. Sa doom Awa dafa la nuyu.", fr: "Très bien. Votre fille Awa vous passe le bonjour." },
+        { audio: "conv-6", qui: "ia", wo: "Ci bëccëg, dinaa la fàttali sa garab.", fr: "À 13 h, je vous rappellerai votre médicament." }
       ];
       var conv = new DeglouConversation(script, {
         conteneur: document.getElementById("fil"),

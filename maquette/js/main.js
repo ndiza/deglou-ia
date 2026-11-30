@@ -93,7 +93,8 @@
     famille: '<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 21a5 5 0 0 1 10 0"/><path d="M14 21a3.5 3.5 0 0 1 7 0"/>',
     soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     lune: '<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
-    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>'
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    son: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>'
   };
 
   function svg(nom) {
@@ -250,10 +251,149 @@
     surChangement: function (fn) { abonnesLangue.push(fn); }
   };
 
-  /* ---------- Moteur de conversation simulée ---------- */
+  /* ---------- Voix : lecture des messages vocaux ---------- */
   /*
-   * script : [{ qui: "ia" | "patient", fr: "...", wo: "..." }]
-   * options : { conteneur, micro, microLabel, auteurIa, auteurPatient, fin }
+   * Les fichiers sont dans audio/<langue>/<id>.mp3. Dans Streamlit, l'app les
+   * fournit déjà encodés dans window.parent.DEGLOU_AUDIO.
+   */
+  var audioActuel = null;
+
+  function srcAudio(id, lng) {
+    var cle = (lng || langue) + "/" + id;
+    try {
+      var carte = window.parent && window.parent.DEGLOU_AUDIO;
+      if (carte && carte[cle]) return carte[cle];
+    } catch (e) { /* parent inaccessible */ }
+    return "audio/" + cle + ".mp3";
+  }
+
+  // Coupe la lecture en cours et libère la conversation qui l'attendait.
+  function arreterAudio() {
+    var a = audioActuel;
+    if (!a) return;
+    audioActuel = null;
+    a.pause();
+    a.onended = a.onerror = a.ontimeupdate = null;
+    if (a.terminer) a.terminer();
+  }
+
+  // Les navigateurs bloquent le son tant que la personne n'a pas cliqué :
+  // on affiche alors un grand bouton « Écouter » sur l'écran du téléphone.
+  function demanderSon() {
+    return new Promise(function (resolve) {
+      var ecran = document.querySelector(".ecran") || document.body;
+      var voile = document.createElement("button");
+      voile.type = "button";
+      voile.className = "voile-son";
+      voile.innerHTML = svg("son") + "<span>" + (langue === "wo" ? "Bësal ngir déglu" : "Appuyez pour écouter") + "</span>";
+      voile.addEventListener("click", function () { voile.remove(); resolve(); });
+      ecran.appendChild(voile);
+    });
+  }
+
+  /*
+   * Joue un message vocal. Résout à la fin de la lecture ; résout aussi si le
+   * fichier manque (la démonstration continue alors en texte seul).
+   * options : { lng, surProgression(fraction), surDuree(secondes) }
+   */
+  function jouer(id, options) {
+    options = options || {};
+    arreterAudio();
+    return new Promise(function (resolve) {
+      var a = new Audio(srcAudio(id, options.lng));
+      audioActuel = a;
+      var fini = false;
+      function terminer() {
+        if (fini) return;
+        fini = true;
+        if (options.surProgression) options.surProgression(1);
+        if (audioActuel === a) audioActuel = null;
+        resolve();
+      }
+      a.terminer = terminer;
+      a.onended = terminer;
+      a.onerror = function () { setTimeout(terminer, 1200); };
+      a.onloadedmetadata = function () { if (options.surDuree) options.surDuree(a.duration); };
+      a.ontimeupdate = function () {
+        if (options.surProgression && a.duration) options.surProgression(a.currentTime / a.duration);
+      };
+      a.play().catch(function (err) {
+        if (err && err.name === "NotAllowedError") {
+          demanderSon().then(function () {
+            if (audioActuel !== a) { terminer(); return; }
+            a.play().catch(function () { setTimeout(terminer, 1200); });
+          });
+        } else {
+          setTimeout(terminer, 1200);
+        }
+      });
+    });
+  }
+
+  function formaterDuree(s) {
+    s = Math.max(1, Math.round(s || 0));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  // Forme d'onde stable pour un même message (pseudo-aléatoire selon son id).
+  function barresOnde(id, n) {
+    var h = 0;
+    for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    var html = "";
+    for (var k = 0; k < n; k++) {
+      h = (h * 1103515245 + 12345) >>> 0;
+      var hauteur = 25 + (h % 75);
+      html += '<span style="height:' + hauteur + '%"></span>';
+    }
+    return html;
+  }
+
+  /*
+   * Crée une bulle « message vocal » (style messagerie) et la renvoie.
+   * etape : { qui, audio, fr, wo } ; auteur : nom affiché.
+   */
+  function bulleVocale(etape, auteur) {
+    var ia = etape.qui === "ia";
+    var b = document.createElement("div");
+    b.className = "bulle bulle-vocale " + (ia ? "bulle-ia" : "bulle-patient");
+    b.innerHTML =
+      '<span class="auteur"></span>' +
+      '<div class="vocal">' +
+        '<button type="button" class="vocal-lire" aria-label="' + (langue === "wo" ? "Déglu" : "Écouter") + '">' + svg("lecture") + "</button>" +
+        '<div class="vocal-onde" aria-hidden="true">' + barresOnde(etape.audio || etape.fr, 26) + "</div>" +
+        '<span class="vocal-duree">0:0…</span>' +
+      "</div>" +
+      '<span class="transcription"></span>';
+    b.querySelector(".auteur").textContent = auteur;
+    b.querySelector(".transcription").textContent = etape[langue] || etape.fr;
+
+    var barres = b.querySelectorAll(".vocal-onde span");
+    var duree = b.querySelector(".vocal-duree");
+    b.progression = function (f) {
+      var nb = Math.round(f * barres.length);
+      barres.forEach(function (s, i) { s.classList.toggle("lu", i < nb); });
+      b.classList.toggle("en-lecture", f > 0 && f < 1);
+    };
+    b.duree = function (s) { duree.textContent = formaterDuree(s); };
+    b.lire = function () {
+      return jouer(etape.audio, { surProgression: b.progression, surDuree: b.duree });
+    };
+    b.querySelector(".vocal-lire").addEventListener("click", function () {
+      if (etape.audio) b.lire();
+    });
+    return b;
+  }
+
+  window.deglouVoix = {
+    jouer: jouer,
+    arreter: arreterAudio,
+    bulle: bulleVocale
+  };
+
+  /* ---------- Moteur de conversation vocale simulée ---------- */
+  /*
+   * script : [{ qui: "ia" | "patient", audio: "id", fr: "...", wo: "..." }]
+   * options : { conteneur, micro, microLabel, auteurIa, auteurPatient, avant, fin }
    */
   function Conversation(script, options) {
     this.script = script;
@@ -270,24 +410,13 @@
     });
   };
 
+  Conversation.prototype.verifier = function (jeton) {
+    if (jeton !== this.jeton) throw "annulé";
+  };
+
   Conversation.prototype.defiler = function () {
     var c = this.o.conteneur;
     c.scrollTop = c.scrollHeight;
-  };
-
-  Conversation.prototype.ajouterBulle = function (etape) {
-    var b = document.createElement("div");
-    var ia = etape.qui === "ia";
-    b.className = "bulle " + (ia ? "bulle-ia" : "bulle-patient");
-    var auteur = document.createElement("span");
-    auteur.className = "auteur";
-    auteur.textContent = ia ? (this.o.auteurIa || "Deglou") : (this.o.auteurPatient || "Vous");
-    var texte = document.createElement("span");
-    texte.textContent = etape[langue] || etape.fr;
-    b.appendChild(auteur);
-    b.appendChild(texte);
-    this.o.conteneur.appendChild(b);
-    this.defiler();
   };
 
   Conversation.prototype.indicateurParle = function () {
@@ -301,55 +430,71 @@
     return p;
   };
 
-  Conversation.prototype.tourPatient = function (jeton) {
+  // L'assistant répond par un message vocal, lu automatiquement.
+  Conversation.prototype.tourIa = async function (etape, jeton) {
+    var ind = this.indicateurParle();
+    await this.attendre(700, jeton);
+    ind.remove();
+    var b = bulleVocale(etape, this.o.auteurIa || "Deglou");
+    this.o.conteneur.appendChild(b);
+    this.defiler();
+    await b.lire();
+    this.verifier(jeton);
+  };
+
+  // Pa Modou appuie sur le micro et enregistre un message vocal ; on entend sa voix
+  // pendant l'enregistrement, puis le message part dans la conversation.
+  Conversation.prototype.tourPatient = async function (etape, jeton) {
     var self = this;
     var micro = this.o.micro;
     var label = this.o.microLabel;
-    return new Promise(function (resolve, reject) {
-      if (!micro) { resolve(); return; }
-      var fini = false;
-      var minuteur;
-      function terminer() {
-        if (fini) return;
-        fini = true;
-        clearTimeout(minuteur);
-        micro.removeEventListener("click", surClic);
-        if (jeton !== self.jeton) { reject("annulé"); return; }
-        micro.classList.add("ecoute");
-        if (label) label.textContent = langue === "wo" ? "Maangi lay déglu…" : "Je vous écoute…";
-        setTimeout(function () {
-          micro.classList.remove("ecoute");
-          if (label) label.textContent = langue === "wo" ? "Bësal ngir wax" : "Appuyez pour parler";
-          if (jeton !== self.jeton) reject("annulé"); else resolve();
-        }, 1600);
-      }
-      function surClic() { terminer(); }
-      micro.addEventListener("click", surClic);
-      // En démonstration, le tour du patient avance seul après quelques secondes.
-      minuteur = setTimeout(terminer, 2600);
-    });
+    if (micro) {
+      await new Promise(function (resolve) {
+        var minuteur = setTimeout(fin, 2600); // en démonstration, avance seul
+        function fin() {
+          clearTimeout(minuteur);
+          micro.removeEventListener("click", fin);
+          resolve();
+        }
+        micro.addEventListener("click", fin);
+      });
+      this.verifier(jeton);
+      micro.classList.add("ecoute");
+    }
+    var debut = Date.now();
+    var chrono = setInterval(function () {
+      if (label) label.textContent = (langue === "wo" ? "Mangi dégg… " : "Enregistrement… ") +
+        formaterDuree((Date.now() - debut) / 1000);
+    }, 250);
+    try {
+      await jouer(etape.audio);
+    } finally {
+      clearInterval(chrono);
+      if (micro) micro.classList.remove("ecoute");
+      if (label) label.textContent = langue === "wo" ? "Bësal ngir wax" : "Appuyez pour parler";
+    }
+    this.verifier(jeton);
+    var b = bulleVocale(etape, this.o.auteurPatient || "Vous");
+    b.duree((Date.now() - debut) / 1000);
+    b.progression(0);
+    b.classList.add("envoye");
+    self.o.conteneur.appendChild(b);
+    self.defiler();
+    await this.attendre(500, jeton);
   };
 
   Conversation.prototype.demarrer = async function () {
     var jeton = ++this.jeton;
+    arreterAudio();
     this.o.conteneur.innerHTML = "";
     if (this.o.avant) this.o.avant();
     try {
       await this.attendre(500, jeton);
       for (var i = 0; i < this.script.length; i++) {
         var etape = this.script[i];
-        if (etape.qui === "ia") {
-          var ind = this.indicateurParle();
-          var duree = Math.min(2600, 900 + (etape[langue] || etape.fr).length * 22);
-          await this.attendre(duree, jeton);
-          ind.remove();
-          this.ajouterBulle(etape);
-          await this.attendre(700, jeton);
-        } else {
-          await this.tourPatient(jeton);
-          this.ajouterBulle(etape);
-          await this.attendre(500, jeton);
-        }
+        if (etape.qui === "ia") await this.tourIa(etape, jeton);
+        else await this.tourPatient(etape, jeton);
+        await this.attendre(350, jeton);
       }
       if (this.o.fin) this.o.fin(langue);
     } catch (e) {
